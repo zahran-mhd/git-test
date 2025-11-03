@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Dashboard</title>
+
+<!-- Libraries -->
+<link rel="stylesheet" href="stylesheet.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.25/dist/jspdf.plugin.autotable.min.js"></script>
+</head>
+
+<body>
+
+    <div class="app">
+      <!-- Sidebar -->
+      <aside class="sidebar sidebarshow" id="sidebar">
+         <div class="logo-box" style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"></div>
+      <button class="menu-btn" id="menuBtn">MENU</button>
+      
+
+        <button class="full-btn btn-logout">LOGOUT</button>
+
+      </aside>
+
+      <!-- Main Section -->
+      <div class="main" id="main">
+        <!-- Container for loaded page -->
+        <div id="pageContainer"></div>
+
+        <!-- Default Dashboard -->
+        <div id="dashboardContent">
+          <div class="header">
+            <div class="header-left">
+              <div class="logo-box">
+                <img src="elmack.png" alt="Elmack Logo">
+              </div>
+            </div>
+
+            <div class="header-center">
+              <div class="app-title">APPLICATION DASHBOARD</div>
+              <div class="app-subtitle">Powered by Elmack Engineering</div>
+            </div>
+
+            <div class="header-right">
+              <div class="customer-logo">CUSTOMER LOGO</div>
+            </div>
+          </div>
+
+          <div class="thin-line"></div>
+
+          <div class="status-row">
+            <div class="status-box">LOGGED IN AS</div>
+            <div class="status-box">STATUS</div>
+            <div class="datetime-box" id="dtbox">DATE & TIME</div>
+          </div>
+
+          <div class="data-grid">
+            <div class="data-card" id="voltageCard"><div>Voltage</div><div id="voltageValue" class="value">--</div></div>
+            <div class="data-card" id="currentCard"><div>Current</div><div id="currentValue" class="value">--</div></div>
+            <div class="data-card" id="resistanceCard"><div>Resistance</div><div id="resistanceValue" class="value">--</div></div>
+            <div class="data-card" id="resultCard"><div>Result</div><div id="resultValue" class="value">--</div></div>
+          </div>
+          <div class="button-row">
+    <button id="startBtn" class="btn-action start">Start</button>
+    <button id="stopBtn" class="btn-action stop">Stop</button>
+  </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Button -->
+    
+  </div>
+
+
+
+<script>
+let intervalId = null;
+
+// random generator (corrected)
+function rand(min, max) { 
+  return (Math.random() * (max - min) + min).toFixed(2);
+}
+
+// ✅ MENU navigation
+let menuBtn = document.getElementById("menuBtn");
+if (menuBtn) {
+  menuBtn.addEventListener('click',()=> {
+    window.location.href="menu.html";
+  });
+}
+
+// ✅ Start button
+let startBtn = document.getElementById("startBtn");
+if (startBtn) {
+  startBtn.addEventListener("click", () => {
+    if (intervalId) return;
+
+    let intervalInput = document.getElementById("intervalInput");
+    let interval = intervalInput ? parseInt(intervalInput.value) || 1000 : 1000;
+
+    sessionStorage.setItem("interval", interval);
+    sessionStorage.setItem("isRunning", "true");
+    sessionStorage.setItem("wasStoppedByUser", "false");
+
+    startBtn.disabled = true;
+    document.getElementById("stopBtn").disabled = false;
+
+    intervalId = setInterval(runMeasurement, interval);
+  });
+}
+
+// ✅ Stop button
+let stopBtn = document.getElementById("stopBtn");
+if (stopBtn) {
+  stopBtn.addEventListener("click", () => {
+    clearInterval(intervalId);
+    intervalId = null;
+
+    sessionStorage.setItem("isRunning", "false");
+    sessionStorage.setItem("wasStoppedByUser", "true");
+
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+  });
+}
+
+// ✅ Measurement update function
+function runMeasurement() {
+  let voltage = rand(210, 245) + " V";
+  let current = rand(1, 10) + " A";
+  let resistance = rand(50, 200) + " Ω";
+  let result = Math.random() > 0.5 ? "PASS" : "FAIL";
+
+  document.getElementById("voltageValue").innerText = voltage;
+  document.getElementById("currentValue").innerText = current;
+  document.getElementById("resistanceValue").innerText = resistance;
+  document.getElementById("resultValue").innerText = result;
+
+  sessionStorage.setItem("readings", JSON.stringify({ voltage, current, resistance, result }));
+}
+
+// ✅ Restore old readings
+const lastData = JSON.parse(sessionStorage.getItem("readings"));
+if (lastData) {
+  document.getElementById("voltageValue").innerText = lastData.voltage;
+  document.getElementById("currentValue").innerText = lastData.current;
+  document.getElementById("resistanceValue").innerText = lastData.resistance;
+  document.getElementById("resultValue").innerText = lastData.result;
+}
+
+// ✅ Restore interval input
+if (sessionStorage.getItem("interval") && document.getElementById("intervalInput")) {
+  document.getElementById("intervalInput").value = sessionStorage.getItem("interval");
+}
+
+// ✅ Auto Resume Measurement (only if not manually stopped)
+if (sessionStorage.getItem("isRunning") === "true" && sessionStorage.getItem("wasStoppedByUser") === "false") {
+  if (!intervalId) {
+    let interval = parseInt(sessionStorage.getItem("interval")) || 1000;
+
+    intervalId = setInterval(runMeasurement, interval);
+
+    if (startBtn && stopBtn) {
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+    }
+  }
+}
+
+	
+function applySelectedParameters() {
+  const selected = JSON.parse(localStorage.getItem("selectedParams")) || {};
+  // Measurement Cards (Home screen widgets)
+  const voltageCard = document.getElementById("voltageCard");
+  const currentCard = document.getElementById("currentCard");
+  const resistanceCard = document.getElementById("resistanceCard");
+  if (voltageCard) voltageCard.style.display = selected.voltage ? "flex" : "none";
+  if (currentCard) currentCard.style.display = selected.current ? "flex" : "none";
+  if (resistanceCard) resistanceCard.style.display = selected.resistance ? "flex" : "none";
+  // Sub Header elements
+  const subVoltage = document.getElementById("subVoltage");
+  const subCurrent = document.getElementById("subCurrent");
+  const subResistance = document.getElementById("subResistance");
+  if (subVoltage) subVoltage.style.display = selected.voltage ? "inline-block" : "none";
+  if (subCurrent) subCurrent.style.display = selected.current ? "inline-block" : "none";
+  if (subResistance) subResistance.style.display = selected.resistance ? "inline-block" : "none";
+}
+// ✅ Always run on load
+applySelectedParameters();
+
+updateUI();
+
+</script>
+
+</body>
+</html>

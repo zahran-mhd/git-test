@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional Dashboard</title>
+<link rel="stylesheet" href="style.css">
+
+
+<!-- Add jsPDF library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo">⚙️ Menu</div>
+  <button class="active" onclick="showPage('testsettings', this)">Test Settings</button>
+
+  <button  onclick="showPage('config', this)">Configuration</button>
+  <button onclick="showPage('status', this)">Status</button>
+  <button onclick="showPage('live', this)">Live Trend</button>
+  <button onclick="showPage('historical', this)">Historical Trend</button>
+  <button onclick="showPage('production', this)">Production Info</button>
+  <button onclick="showPage('shift', this)"><span>Shift Info</span></button>
+  <button onclick="showPage('alarm', this)"><span>Alarm</span></button>
+  <button onclick="showPage('alarmHistory', this)"><span>Alarm History</span></button>
+  <button onclick="showPage('settings', this)"><span>Settings</span></button>
+  <button onclick="showPage('bypass', this)"> <span>Bypass</span></button>
+  <button onclick="showPage('report', this)"><span>Report</span></button>
+  <button onclick="showPage('sysinfo', this)"><span>System Info</span></button>
+  <button onclick="showPage('sysarch', this)"><span>System Architecture</span></button>
+</div>
+
+<!-- Main Wrapper -->
+<div class="main-wrapper">
+<!-- 🌟 Header -->
+<div class="header">
+  <div class="header-left">
+    <span id="adminName">Logged in as: Admin</span>
+  </div>
+
+  <div class="header-center" id="connectionStatus">
+    Disconnected
+  </div>
+
+  <div class="header-right">
+    <span id="clock"></span>
+  </div>
+</div>
+
+
+
+
+  <!-- 🔹 Sub-Header for Live Values
+  <div class="sub-header">
+    <div class="value-card"> 
+      <span class="label">Voltage:</span>
+      <span id="voltageValue">-- V</span>
+    </div>
+    <div class="value-card">
+      <span class="label">Current:</span>
+      <span id="currentValue">-- A</span>
+    </div>
+    <div class="value-card">
+      <span class="label">Resistance:</span>
+      <span id="resistanceValue">--- Ω</span>
+    </div>
+  </div> -->
+
+  <div class="sub-header" id="subHeader">
+
+  <span id="subVoltage">Voltage: <span id="subVoltageValue">--</span> V</span>
+  <span id="subCurrent">Current: <span id="subCurrentValue">--</span> A</span>
+  <span id="subResistance">Resistance: <span id="subResistanceValue">--</span> Ω</span>
+</div>
+
+  <!-- 🔹 Main Content -->
+  <div class="main-content">
+    <!------------Test  Settings--------------->
+<div id="testsettings" class="page active">
+
+  <h2 class="page-title">Test Settings</h2>
+
+  <div class="settings-card">
+
+      <h3 class="section-title">Measurement Parameters</h3>
+
+      <div class="param-grid">
+
+        <label class="param-item">
+          <input type="checkbox" class="paramCheck" data-field="voltage">
+          <div class="param-text">
+            <span class="param-name">Voltage</span>
+            <span class="param-value" id="showVoltage">--</span>
+          </div>
+        </label>
+
+        <label class="param-item">
+          <input type="checkbox" class="paramCheck" data-field="current">
+          <div class="param-text">
+            <span class="param-name">Current</span>
+            <span class="param-value" id="showCurrent">--</span>
+          </div>
+        </label>
+
+        <label class="param-item">
+          <input type="checkbox" class="paramCheck" data-field="resistance">
+          <div class="param-text">
+            <span class="param-name">Resistance</span>
+            <span class="param-value" id="showResistance">--</span>
+          </div>
+        </label>
+
+      </div>
+
+      <div class="interval-box">
+        <label for="intervalInput" class="interval-label">Time Interval (ms)</label>
+        <input type="number" id="intervalInput" min="1" value="1000">
+      </div>
+
+      <button id="saveBtn" class="save-btn">Save</button>
+
+  </div>
+
+</div>
+
+
+
+
+
+    <!-- ✅ Configuration Page -->
+    <div id="config" class="page">
+      <h2>Configuration</h2>
+
+      <div class="config-tabs">
+        <button class="tab-btn active" onclick="openConfigTab(event, 'instrumentTab')">Instrument Config</button>
+        <button class="tab-btn" onclick="openConfigTab(event, 'userTab')">User Config</button>
+      </div>
+
+      <!-- Instrument Tab -->
+      <div id="instrumentTab" class="config-tab active table-container">
+        <button class="crud-btn" onclick="openModal('addInstrumentModal')">➕ Add Instrument</button>
+        <table>
+          <thead>
+            <tr>
+              <th>S.No</th>
+              <th>Instrument Name</th>
+              <th>Address</th>
+              <th>Serial Number</th>
+              <th>Calibration Due Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="instrumentTable">
+            <tr>
+              <td>1</td>
+              <td>Multimeter</td>
+              <td>192.168.1.101</td>
+              <td>SN12345</td>
+              <td>2025-12-31</td>
+              <td>Active</td>
+              <td>
+                <button class="crud-btn edit" onclick="openModal('editInstrumentModal')">Edit</button>
+                <button class="crud-btn delete" onclick="openModal('deleteInstrumentModal')">Delete</button>
+              </td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>DAQ</td>
+              <td>192.168.1.102</td>
+              <td>SN12346</td>
+              <td>2025-12-31</td>
+              <td>Active</td>
+              <td>
+                <button class="crud-btn edit" onclick="openModal('editInstrumentModal')">Edit</button>
+                <button class="crud-btn delete" onclick="openModal('deleteInstrumentModal')">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- User Tab -->
+      <div id="userTab" class="config-tab active table-container" style="display:none;">
+        <button class="crud-btn" onclick="openModal('addUserModal')">➕ Add User</button>
+        <table>
+          <thead>
+            <tr>
+              <th>S.No</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="userTable">
+            <tr>
+              <td>1</td>
+              <td>Admin</td>
+              <td>Administrator</td>
+              <td>Active</td>
+              <td>
+                <button class="crud-btn edit" onclick="openModal('editUserModal')">Edit</button>
+                <button class="crud-btn delete" onclick="openModal('deleteUserModal')">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ✅ Status Page -->
+   <div id="status" class="page">
+  <h2 class="page-title">System Status</h2>
+
+  <div class="status-container">
+    <div class="status-box" id="diStatus">
+      <h3>🟢 DI Status</h3>
+     
+    </div>
+    <div class="status-box" id="doStatus">
+      <h3>🔵 DO Status</h3>
+    
+    </div>
+    <div class="status-box" id="aiStatus">
+      <h3>🟠 AI Status</h3>
+    
+    </div>
+    <div class="status-box" id="aoStatus">
+      <h3>🟣 AO Status</h3>
+     
+    </div>
+    <div class="status-box" id="daqStatus">
+      <h3>⚙️ DAQ Status</h3>
+    
+    </div>
+  </div>
+</div>
+
+
+  <div id="live" class="page">
+  <h2 class="page-title">Live Trend</h2>
+
+  <!-- Graph type selection -->
+  <div style="text-align:center; margin-bottom:10px;">
+    <label for="graphType">Graph Type:</label>
+    <select id="graphType" onchange="onGraphTypeChange()">
+      <option value="standard" selected>Standard</option>
+      <option value="xy">X–Y Plot</option>
+    </select>
+  </div>
+
+  <!-- X–Y axis selection (hidden initially) -->
+  <div id="xyAxisSelection" style="text-align:center; margin-bottom:10px; display:none;">
+    <label for="xSelect">X-Axis:</label>
+    <select id="xSelect"></select>
+
+    <label for="ySelect">Y-Axis:</label>
+    <select id="ySelect"></select>
+  </div>
+
+  <div class="live-graph-container" style="width:95%; height:400px; margin:auto;">
+    <canvas id="liveChart"></canvas>
+  </div>
+</div>
+
+
+   <div id="shift" class="page">
+  <h2 class="page-title">Shift Information</h2>
+
+  <div class="shift-container">
+    <!-- Shift Selection -->
+    <div class="dropdown-box">
+      <label for="shiftDropdown" class="dropdown-label">Select Shift:</label>
+      <select id="shiftDropdown" class="dropdown-select">
+        <option value="">-- Select Shift --</option>
+        <option value="1">Shift 1</option>
+        <option value="2">Shift 2</option>
+        <option value="3">Shift 3</option>
+      </select>
+    </div>
+
+    <!-- Shift Info Cards -->
+    <div class="shift-info">
+      <div class="info-card">
+        <div class="info-icon"></div>
+        <div class="info-text">
+          <h3>Shift Time</h3>
+          <p id="shiftTime">--</p>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-icon"></div>
+        <div class="info-text">
+          <h3>Shift Operator</h3>
+          <p id="shiftOperator">--</p>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-icon"></div>
+        <div class="info-text">
+          <h3>Shift Production Count</h3>
+          <p id="shiftCount">--</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!--------------------------------------->
+<div id="report" class="page">
+  <!-- Header -->
+  <div class="report-header">
+    <h2>Reports Dashboard</h2>
+   
+  </div>
+
+  <!-- Filters Section -->
+  <div class="report-filters-card">
+    <h3>Filter Options</h3>
+    <div class="filters-grid">
+      <div class="form-group">
+        <label for="reportName">Report Name</label>
+        <input type="text" id="reportName" placeholder="Type report name">
+      </div>
+
+      <div class="form-group">
+        <label for="reportDate">Report Date</label>
+        <input type="date" id="reportDate">
+      </div>
+
+      <div class="form-group">
+        <label for="reportFiles">Select PDF Folder</label>
+        <input type="file" id="reportFiles" webkitdirectory multiple accept=".pdf">
+      </div>
+
+      <div class="form-group">
+        <button id="filterBtn" onclick="filterReports()">Filter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Grid -->
+  <div class="report-content">
+    <div class="report-card">
+      <h3>Available PDFs</h3>
+      <ul id="reportList" class="report-list">
+        <li>No reports found</li>
+      </ul>
+    </div>
+
+    
+  </div>
+</div>
+
+
+<!------------------------------->
+<div id="settings" class="page">
+  <h2 class="page-title">System Settings</h2>
+
+  <div class="settings-container">
+    <table class="settings-table">
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Min Value</th>
+          <th>Max Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Voltage</td>
+          <td><input type="number" id="voltageMin" placeholder="Min Voltage"></td>
+          <td><input type="number" id="voltageMax" placeholder="Max Voltage"></td>
+        </tr>
+        <tr>
+          <td>Current</td>
+          <td><input type="number" id="currentMin" placeholder="Min Current"></td>
+          <td><input type="number" id="currentMax" placeholder="Max Current"></td>
+        </tr>
+        <tr>
+          <td>Resistance</td>
+          <td><input type="number" id="resistanceMin" placeholder="Min Resistance"></td>
+          <td><input type="number" id="resistanceMax" placeholder="Max Resistance"></td>
+        </tr>
+        <tr>
+          <td>Alarm Delay (sec)</td>
+          <td colspan="2"><input type="number" id="alarmDelay" placeholder="Alarm Delay (in seconds)"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="settings-buttons">
+      <button class="btn-save" onclick="saveSettings()">Save</button>
+       <!-- <button class="btn-reset" id="resetBtn">Reset</button> -->
+      <!-- <button class="btn-reset" onclick="resetSettings()">♻ Reset</button> -->
+    </div>
+  </div>
+</div>
+
+ 
+       
+    <!------------------------------------->
+
+<div id="sysinfo" class="page">
+  <h2 class="page-title">System Information</h2>
+
+  <div class="sysinfo-card">
+    <div class="sysinfo-item">
+      <span class="label">System Serial Number:</span>
+      <span class="value">SN-2025-12345</span>
+    </div>
+
+    <div class="sysinfo-item">
+      <span class="label">Year of Manufacture:</span>
+      <span class="value" id="osInfo">2025</span>
+    </div>
+
+    <div class="sysinfo-item">
+      <span class="label">Power Input:</span>
+      <span class="value">230V AC,50Hz</span>
+    </div>
+
+    <div class="sysinfo-item">
+      <span class="label">SPower consumption:</span>
+      <span class="value">120W</span>
+    </div>
+
+    
+  </div>
+</div>
+
+
+   <div id="alarm" class="page">
+    <h1>alarm</h1>
+   </div>
+<!-- 
+   <div id="production" class="page">
+    <h1>production</h1>
+   </div> -->
+
+    <div id="production" class="page">
+  <h2 class="page-title">Production Overview</h2>
+  <div class="production-layout">
+  <!-- LEFT SIDE: Stats -->
+  <div class="production-left">
+  <div class="production-container">
+    <!-- Part Selection -->
+    <div class="dropdown-container">
+      <label for="partSelect" class="dropdown-label">Select Part Number:</label>
+      <select id="partSelect">
+        <option value="">-- Select Part --</option>
+        <option value="PN-001">PN-001</option>
+        <option value="PN-002">PN-002</option>
+        <option value="PN-003">PN-003</option>
+      </select>
+    </div>
+
+    <!-- Stats -->
+    <div class="production-stats">
+      <div class="stat-card pass">
+        <h3>Pass Count</h3>
+        <p id="passCount">--</p>
+      </div>
+
+      <div class="stat-card fail">
+        <h3>Fail Count</h3>
+        <p id="failCount">--</p>
+      </div>
+
+      <div class="stat-card total">
+        <h3>Total Production</h3>
+        <p id="totalCount">--</p>
+      </div>
+    </div>
+
+    <!-- Download Button -->
+    <button class="btn-download">⬇ Download PDF Report</button>
+  </div>
+  </div>
+  <div class="monthly-report-container">
+  <div class="file-upload-area">
+    <label for="excelFile" class="file-label">📄 Choose the file for Monthly report:</label>
+    <input type="file" id="excelFile" accept=".xlsx, .xls" />
+  </div>
+
+  <canvas id="reportChart"></canvas>
+</div>
+</div>
+</div>
+
+  <!------------------>
+  </div>
+
+
+  <!-- Footer -->
+  <div class="footer">
+    <button  id="homeBtn"class="home-btn">Home</button>
+       
+  </div>
+</div>
+
+
+<!-- Modal Templates -->
+<div id="addInstrumentModal" class="modal">
+  <div class="modal-content">
+    <span class="close-icon" onclick="closeModal('addInstrumentModal')">&times;</span>
+    <h3>Add Instrument</h3>
+    <label>Instrument Name</label><input type="text">
+    <label>Address</label><input type="text">
+    <label>Serial Number</label><input type="text">
+    <label>Calibration Due Date</label><input type="date">
+    <label>Status</label><select><option>Active</option><option>Inactive</option></select>
+    <!-- <button onclick="closeModal('addInstrumentModal')">Save</button> -->
+      <button onclick="saveInstrument()">Save</button>
+
+  </div>
+</div>
+
+<div id="editInstrumentModal" class="modal">
+  <div class="modal-content">
+    <span class="close-icon" onclick="closeModal('editInstrumentModal')">&times;</span>
+    <h3>Edit Instrument</h3>
+    <label>Instrument Name</label><input type="text" value="Multimeter">
+    <label>Address</label><input type="text" value="192.168.1.10">
+    <label>Serial Number</label><input type="text" value="SN12345">
+    <label>Calibration Due Date</label><input type="date" value="2025-12-31">
+    <label>Status</label><select><option>Active</option><option>Inactive</option></select>
+    <!-- <button onclick="closeModal('editInstrumentModal')">Update</button> -->
+      <button onclick="updateInstrument()">Update</button>
+
+  </div>
+</div>
+
+<!-- Delete Instrument Modal -->
+<div id="deleteInstrumentModal" class="modal">
+  <div class="modal-content">
+    <span class="close-icon" onclick="closeModal('deleteInstrumentModal')">&times;</span>
+    <h3>Confirm Delete</h3>
+    <p>Are you sure you want to delete this Instrument?</p>
+    <div class="modal-actions">
+      <button class="btn-confirm" id="confirmDeleteInstrument">Yes, Delete</button>
+      <button class="btn-cancel" onclick="closeModal('deleteInstrumentModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="addUserModal" class="modal">
+  <div class="modal-content">
+    <span class="close-icon" onclick="closeModal('addUserModal')">&times;</span>
+    <h3>Add User</h3>
+    <label>Username</label><input type="text">
+    <label>Role</label><select><option>Administrator</option><option>Operator</option></select>
+    <label>Status</label><select><option>Active</option><option>Inactive</option></select>
+    <!-- <button onclick="closeModal('addUserModal')">Save</button> -->
+   <button onclick="saveUser()">Save</button>
+  </div>
+</div>
+
+<div id="editUserModal" class="modal">
+  <div class="modal-content">
+    <span class="close-icon" onclick="closeModal('editUserModal')">&times;</span>
+    <h3>Edit User</h3>
+    <label>Username</label><input type="text" value="Admin">
+    <label>Role</label><select><option>Administrator</option><option>Operator</option></select>
+    <label>Status</label><select><option>Active</option><option>Inactive</option></select>
+    <!-- <button onclick="closeModal('editUserModal')">Update</button> -->
+  <button onclick="updateUser()">Update</button>
+  </div>
+</div>
+
+<!-- Delete User Modal -->
+<div id="deleteUserModal" class="modal">
+  <div class="modal-content">
+    <span class="close-icon" onclick="closeModal('deleteUserModal')">&times;</span>
+    <h3>Confirm Delete</h3>
+    <p>Are you sure you want to delete this User?</p>
+    <div class="modal-actions">
+      <button class="btn-confirm" id="confirmDeleteUser">Yes, Delete</button>
+      <button class="btn-cancel" onclick="closeModal('deleteUserModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function onMeasurementDataReceived(voltage, current, resistance) {
+  latestVoltage = voltage;
+  latestCurrent = current;
+  latestResistance = resistance;
+}
+setInterval(() => {
+  fetch('/getData')
+    .then(res => res.json())
+    .then(data => {
+        onMeasurementDataReceived(data.voltage, data.current, data.resistance);
+    });
+}, 1000);
+function updateHomeDisplay() {
+  const showVoltage = document.getElementById("showVoltage");
+  const showCurrent = document.getElementById("showCurrent");
+  const showResistance = document.getElementById("showResistance");
+
+  if (showVoltage && showCurrent && showResistance) {
+    showVoltage.textContent = latestVoltage + " V";
+    showCurrent.textContent = latestCurrent + " A";
+    showResistance.textContent = latestResistance + " Ω";
+  }
+}
+setInterval(updateHomeDisplay, 500); // Updates UI 2 times per second
+
+</script>
+
+<script src="script.js"></script>
+<!-- 
+<script>
+let liveChart;
+let liveData = {
+  labels: [],
+  voltage: [],
+  current: [],
+  resistance: []
+};
+let timeCounter = 0;
+let isLiveTrendActive = false;  // Flag for when user clicks "Live Trend"
+
+// ====================
+// Initialize Live Chart
+// ====================
+function initLiveChart() {
+  const ctx = document.getElementById("liveChart").getContext("2d");
+  liveChart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: liveData.labels,
+      datasets: [
+        {
+          label: "Voltage (V)",
+          data: liveData.voltage,
+          borderColor: "red",
+          borderWidth: 2,
+          tension: 0.3,
+          hidden: false
+        },
+        {
+          label: "Current (A)",
+          data: liveData.current,
+          borderColor: "blue",
+          borderWidth: 2,
+          tension: 0.3,
+          hidden: false
+        },
+        {
+          label: "Resistance (Ω)",
+          data: liveData.resistance,
+          borderColor: "green",
+          borderWidth: 2,
+          tension: 0.3,
+          hidden: false
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      scales: {
+        x: { title: { display: true, text: "Time (s)" } },
+        y: { title: { display: true, text: "Value" } }
+      },
+      plugins: {
+        legend: { position: "top" }
+      }
+    }
+  });
+}
+
+// ====================
+// Update Chart with Data
+// ====================
+function updateLiveChart(voltage, current, resistance) {
+  if (!isLiveTrendActive) return; // Only update when Live Trend is active
+
+  timeCounter++;
+  liveData.labels.push(timeCounter);
+  liveData.voltage.push(voltage);
+  liveData.current.push(current);
+  liveData.resistance.push(resistance);
+
+  // Limit data points to last 30
+  if (liveData.labels.length > 30) {
+    liveData.labels.shift();
+    liveData.voltage.shift();
+    liveData.current.shift();
+    liveData.resistance.shift();
+  }
+
+  liveChart.update();
+}
+
+// ====================
+// Fetch Data from Backend
+// ====================
+setInterval(() => {
+  fetch('/getData')
+    .then(res => res.json())
+    .then(data => {
+      const voltage = data.voltage;
+      const current = data.current;
+      const resistance = data.resistance;
+
+      // Update live numerical display
+      const showVoltage = document.getElementById("showVoltage");
+      const showCurrent = document.getElementById("showCurrent");
+      const showResistance = document.getElementById("showResistance");
+
+      if (showVoltage) showVoltage.textContent = voltage + " V";
+      if (showCurrent) showCurrent.textContent = current + " A";
+      if (showResistance) showResistance.textContent = resistance + " Ω";
+
+      // Update chart if live trend mode is active
+      updateLiveChart(voltage, current, resistance);
+    })
+    .catch(err => console.error("Error fetching data:", err));
+}, 1000); // Fetch every 1 second
+
+// ====================
+// When Live Trend Button is Clicked
+// ====================
+function startLiveTrend() {
+  const livePage = document.getElementById("live");
+  isLiveTrendActive = true;
+
+  // Optionally clear previous data
+  liveData.labels = [];
+  liveData.voltage = [];
+  liveData.current = [];
+  liveData.resistance = [];
+  timeCounter = 0;
+  liveChart.update();
+
+  // Activate live page
+  if (livePage) {
+    livePage.classList.add("active");
+  }
+}
+
+// ====================
+// Initialize everything
+// ====================
+// document.addEventListener("DOMContentLoaded", () => {
+//   initLiveChart();
+
+//   // If you have a button with id "liveTrendBtn"
+//   const liveTrendBtn = document.getElementById("liveTrendBtn");
+//   if (liveTrendBtn) {
+//     liveTrendBtn.addEventListener("click", startLiveTrend);
+//   }
+// });
+</script> -->
+
+
+</body>
+</html>

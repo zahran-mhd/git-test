@@ -1,0 +1,372 @@
+:root{
+  --sidebar-w: 240px;
+  --header-h: 72px;
+  --accent: #0b6fb6;
+  --bg: #fafafa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--bg);
+  color: #111;
+  overflow-x: hidden;
+}
+
+/* App layout */
+.app {
+  display: flex;
+  min-height: 100vh;
+  transition: all 0.4s ease;
+}
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w);       /* you can increase if needed, e.g., 260px */
+  background: #1e293b;
+  border-right: 1px solid #cfcfcf;
+  padding: 20px 16px;            /* more padding for breathing room */
+  transition: transform 0.4s ease;
+  position: fixed;
+  left: 0;
+  top: 80px;                     /* below header */
+  bottom: 0;
+  z-index: 10;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;  
+   /* height: 100vh; /* full viewport height */
+
+}
+
+
+/* Sidebar Cards */
+.card {
+  border: 1px solid #cfcfcf;
+  padding: 14px;                 /* more padding */
+  margin-bottom: 16px;           /* more spacing between cards */
+  background: #fff;
+  border-radius: 8px;            /* slightly rounded corners */
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+/* Parameters & Interval spacing */
+.params {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;                     /* more spacing between checkboxes */
+}
+
+.params label {
+  font-size: 14px;
+  gap: 10px;
+  display: flex;
+  align-items: center;
+}
+
+/* Sidebar Buttons */
+.full-btn {
+  width: 100%;
+  padding: 12px 0;               /* taller buttons */
+  font-size: 15px;
+  margin-bottom: 12px;           /* spacing between buttons */
+  border-radius: 6px;            /* rounded corners */
+}
+
+.btn-start { background: #188a00; color: #fff; border-color: #0f6b00; }
+.btn-stop { background: #d21b1b; color: #fff; border-color: #8f1111; }
+.btn-logout { background: #fff; color: #000; border: 2px solid #333; }
+
+/* Input styling */
+#intervalInput {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 14px;
+  border-radius: 6px;
+  border: 1px solid #bfbfbf;
+  background: #fbfbfb;
+}
+.sidebar:not(.sidebarshow) {
+  transform: translateX(-100%);
+}
+.sidebar.sidebarshow {
+  transform: translateX(0);
+}
+
+/* Sidebar Cards */
+.card {
+  border: 1px solid #cfcfcf;
+  padding: 8px;
+  margin-bottom: 12px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+.label {
+  font-size: 12px;
+  color: #333;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.input, textarea, select {
+  width: 100%;
+  font-size: 13px;
+  padding: 6px;
+  border: 1px solid #bfbfbf;
+  border-radius: 3px;
+  background: #fbfbfb;
+}
+.params {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.params label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+/* Buttons */
+.full-btn {
+  width: 100%;
+  padding: 10px 8px;
+  border: 2px solid #000;
+  background: #fff;
+  font-weight: 700;
+  margin-bottom: 8px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+.full-btn:hover {
+  transform: scale(1.02);
+}
+.button-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.btn-action {
+  padding: 12px 40px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.btn-action.start {
+  background: #28a745;
+  color: #fff;
+}
+
+.btn-action.stop {
+  background: #dc3545;
+  color: #fff;
+}
+
+.btn-action:hover {
+  transform: translateY(-3px);
+  opacity: 0.9;
+}
+
+.btn-logout { background: rgb(107, 178, 245); color: #fff; border-color: rgb(9, 89, 163);; }
+
+
+/* Adjust main content to account for header height */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.4s ease;
+  margin-left: var(--sidebar-w);
+  width: calc(100% - var(--sidebar-w));
+  margin-top: 80px;          /* push content below fixed header */
+}
+
+.sidebar:not(.sidebarshow) ~ .main {
+  margin-left: 0;
+  width: 100%;
+}
+
+/* Header */
+/* Make header full width across sidebar */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;              /* full width */
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* background: linear-gradient(90deg, #004e92, #000428); */
+  background: #1e3a8a; /* Deep Blue */
+  /* color: white; */
+  color: #fff;
+  padding: 0 20px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+  z-index: 1000;            /* stay above sidebar */
+}
+
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.logo-box img {
+  height: 60px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 3px rgba(255,255,255,0.4));
+}
+.header-center {
+  text-align: center;
+  flex: 1;
+}
+.app-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.app-subtitle {
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+.customer-logo {
+  border: 1px solid #ddd;
+  background: #fff;
+  color: #333;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+/* Divider */
+.thin-line {
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent), #2a9fd6);
+  margin-top: 4px;
+  border-top: 1px solid #064b66;
+}
+
+/* Status Row */
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 18px;
+  background: #fff;
+}
+.status-box, .datetime-box {
+  border: 2px solid #333;
+  padding: 8px 14px;
+  min-width: 180px;
+  text-align: center;
+  font-weight: 700;
+  background: #fff;
+  border-radius: 6px;
+}
+
+
+/* Dashboard container for positioning popup */
+.app {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+
+  
+}
+
+/* 4-column data section */
+.data-grid {
+  display: grid;
+  /* Make columns auto-fit visible cards and center them */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  justify-content: center;  /* Center the grid content */
+  gap: 16px;
+  padding: 120px 16px;
+  background: #f7f9fb;
+}
+
+
+.data-card {
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+.data-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.data-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #004e92;
+  margin-bottom: 8px;
+}
+
+.data-value {
+  font-size: 22px;
+  font-weight: 600;
+  color: #111;
+}
+/* Centered bottom menu button */
+.menu-button-container {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+}
+
+.menu-btn {
+  background: linear-gradient(90deg, #004e92, #000428);
+  color: #fff;
+  border: none;
+  padding: 14px 40px;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 50px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.menu-btn:hover {
+  /* transform: translate(-50%, -3px); */
+  box-shadow: 0 6px 15px rgba(0,0,0,0.35);
+}
+
+.btn-logout {
+  margin-top: auto;   /* Pushes logout to bottom */
+  width: 100%;
+  background: #d9534f;
+  color: white;
+  padding: 10px;
+  border: none;
+  cursor: pointer;
+  border-radius: 6px;
+  font-weight: bold;
+}
